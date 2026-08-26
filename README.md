@@ -1,46 +1,50 @@
 <h1 align="center">Sahrudin</h1>
 
 <p align="center">
-  <b>Data Engineer · AI/ML Engineer</b><br>
-  <sub>I turn messy financial data into systems people actually make decisions with.</sub>
+  <b>Data Platform Engineer</b><br>
+  <sub>I own the whole chain — from a PDF buried on the exchange's website<br>to the dashboard someone checks before the market opens.</sub>
 </p>
 
 <p align="center">
+  <img src="https://img.shields.io/badge/Indonesian%20Capital%20Markets-0d1117?style=flat-square" alt="Domain">
   <img src="https://img.shields.io/badge/Jakarta,%20Indonesia-1a1a1a?style=flat-square&logo=googlemaps&logoColor=white" alt="Jakarta">
   <img src="https://img.shields.io/badge/PT.%20AP%26M%20Indonesia-1a1a1a?style=flat-square" alt="Company">
   <img src="https://img.shields.io/badge/Open%20to%20opportunities-2ea043?style=flat-square" alt="Open to opportunities">
-  <img src="https://img.shields.io/badge/Remote%20%7C%20Hybrid%20%7C%20Onsite-0969da?style=flat-square" alt="Work mode">
 </p>
 
 ---
 
-## The 30-second version
+## What I actually do
 
-I build **end-to-end data platforms** for Indonesia's capital markets — from scraping IDX filings and parsing thousand-page PDFs, all the way to a chatbot that answers questions about them in plain language.
+There are a lot of data engineers who know Airflow. There are very few who know **what a KSEI ownership filing means**, why the 1% and 5% thresholds matter, and how to get that data out of a scanned PDF at 6 AM every trading day.
 
-I don't stop at the pipeline. I ship the dashboard, containerize the whole thing, define the infrastructure in Terraform, and write the documentation so the next person can run it. Most of my projects are one `docker compose up` away from working.
+I'm the second kind.
+
+I build and run the data platform behind **IDN Financials** — nine production pipelines pulling filings, financial statements, annual reports, shareholder ownership, free float, and disclosures out of IDX and KSEI, landing them in warehouses and S3, and surfacing them through dashboards, Telegram/WhatsApp alerts, and an LLM chatbot.
+
+Then I build the applications on top of them too. That part is unusual, and it's the reason I describe myself as a *platform* engineer rather than a pipeline engineer.
 
 <table>
 <tr>
 <td width="33%" valign="top">
 
-**🏗️ I build platforms, not scripts**
+**📥 Ingestion is the hard part**
 
-Ingestion → warehouse → transformation → serving layer → dashboard. Airflow, Kafka, Spark, dbt, BigQuery — wired together and running on a schedule.
-
-</td>
-<td width="33%" valign="top">
-
-**💰 I optimize for cost, not résumé**
-
-I picked DuckDB over Spark when the data fit on a laptop. I cut transformation spend by running incremental models. Cheap infrastructure that works beats impressive infrastructure that idles.
+Government and exchange sources don't have APIs. They have paginated tables, anti-bot checks, and thousand-page PDFs with inconsistent layouts. Most of my production work lives here.
 
 </td>
 <td width="33%" valign="top">
 
-**🤖 I ship AI that's grounded**
+**🔗 I close the loop**
 
-RAG over real financial data — hybrid dense + sparse retrieval so a ticker symbol matches exactly while the question still gets understood semantically.
+A table nobody queries isn't a deliverable. I ship the dashboard, the alert, and the chatbot — so the data reaches a decision instead of a data lake.
+
+</td>
+<td width="33%" valign="top">
+
+**💰 I optimize for what it costs**
+
+DuckDB instead of Spark when data fits on one machine. Incremental models over full refreshes. Free-tier infrastructure where it genuinely suffices.
 
 </td>
 </tr>
@@ -48,120 +52,49 @@ RAG over real financial data — hybrid dense + sparse retrieval so a ticker sym
 
 ---
 
-## Selected Work
+## Production Work
 
-> Metrics below are documented in each project's own README and architecture notes.
+> These systems run on a schedule against live exchange data. The repositories are private — happy to walk through architecture, code, and failure modes in an interview.
 
-<table>
-<tr><th align="left">Project</th><th align="left">What it does</th><th align="left">Outcome</th></tr>
+| System | What it does | Scale & shape |
+|---|---|---|
+| **IDX filings & disclosure pipeline** | Scrapes IDX disclosure listings, filters relevant PDFs, downloads to S3, and pushes alerts to Telegram and WhatsApp | Runs every trading day · S3 · Docker · timezone-aware scheduling |
+| **KSEI shareholder ownership ETL** | Extracts 1% and 5% shareholder tables from PDF filings, diffs them against prior runs to detect ownership *changes*, and publishes to CSV and a dashboard | 4 iterations, unified into one FastAPI backend serving both thresholds |
+| **Financial statement & annual report scrapers** | Bulk retrieval and cataloguing of `lapkeu` and annual report PDFs, with a monitoring dashboard | Multi-year backfill · S3 · web dashboard |
+| **Trading summary pipeline** | Daily stock and index summaries from IDX into SQL, with push notification and email delivery | Scheduled ingestion · SQL warehouse |
+| **AI stock analysis chatbot** | LLM chatbot answering natural-language questions over financial data by generating SQL against the warehouse | Google Gemini · Vue front end · FastAPI |
+| **Admin platform migration** *(current)* | Migrating a legacy CodeIgniter 2.1.2 admin system — roughly 95 controllers — to Nuxt 4 + TypeScript with Drizzle ORM, module by module | 230+ commits since July 2026 · MySQL RDS · no downtime |
 
-<tr><td valign="top">
+---
 
-**[Real-Time Data Platform — Lakehouse](https://github.com/sahrudindev/Real-Time-Data-Platform-Lakehouse)**
+## Public Repositories
 
-`Kafka` `Spark` `Airflow` `dbt` `Great Expectations`
+Some of these are production tools I could open-source. Others are **reference implementations** — architecture studies I built to work through a design problem end to end. I've labeled which is which, because the distinction matters.
 
-</td><td valign="top">Enterprise lakehouse with data governance, a feature store, and ML-ready serving. Data quality gates catch corrupt source records before they reach the warehouse.</td><td valign="top">
+### Shipped tools
 
-⚡ **10K+ events/sec**<br>
-⏱️ **Sub-second** streaming latency<br>
-✅ **100%** pipeline uptime, even on corrupt input
+| Project | What it does |
+|---|---|
+| **[MySQL → Qdrant RAG Pipeline](https://github.com/sahrudindev/Chat_V2)** | Streams millions of financial rows into a vector database using server-side cursors, so memory stays flat regardless of table size. Hybrid dense + sparse retrieval, so a ticker matches exactly while the question is still understood semantically. |
+| **[IDN Data Platform](https://github.com/sahrudindev/IDN-DATA-PLATFORM)** | End-to-end pipeline for idnfinancials.com analytics, automated on Google Cloud Run with dbt transformations and scheduled reporting. |
+| **[Telegram News Bot](https://github.com/sahrudindev/Telegramnews)** | Pulls the latest IDN Financials headlines and posts them to a Telegram channel with images and summaries. Running on GitHub Actions. |
+| **[Job Scraper Indonesia](https://github.com/sahrudindev/jobscraper)** | Async Playwright scraper collecting Data Engineer listings across Indonesian job portals, with an interactive dashboard. Built to automate my own job search. |
+| **[VidGrab](https://github.com/sahrudindev/pipeline_download)** | Universal video downloader covering YouTube, TikTok, Instagram and 1800+ sites, with format and quality selection. |
 
-</td></tr>
+### Reference implementations
 
-<tr><td valign="top">
+> Built to explore an architecture end to end. Metrics below are **design targets and benchmark results**, not production SLAs — I'd rather say that up front than have it come up later.
 
-**[Scalable Data Engineering Solution](https://github.com/sahrudindev/Scalable-Data-Engineering-Solution)**
+| Project | The design problem | Target / result |
+|---|---|---|
+| **[Real-Time Data Platform — Lakehouse](https://github.com/sahrudindev/Real-Time-Data-Platform-Lakehouse)** | How do governance, a feature store, and quality gates fit together in one lakehouse? Five Airflow DAGs covering batch ingestion, dbt builds, quality validation, streaming orchestration, and ML feature refresh. | Architected for 10K+ events/sec and sub-second latency; Great Expectations gates designed to hold the pipeline up under corrupt source data |
+| **[Scalable Data Engineering Solution](https://github.com/sahrudindev/Scalable-Data-Engineering-Solution)** | When is DuckDB the right answer instead of Spark? Four Airflow DAGs over Indonesian e-commerce, market, and macro data. | Documented reasoning: ~90% of Spark's analytical capability at a fraction of the infra cost below 100 GB; incremental models modeled to cut transformation spend ~80% |
+| **[End-to-End Data Engineering on GCP](https://github.com/sahrudindev/End-to-End-Data-Engineering-on-Google-Cloud-Platform)** | Can a full data platform be torn down and rebuilt from nothing? Every resource declared in Terraform. | 100% infrastructure as code, reproducible from zero |
+| **[Serverless Crypto-Finance Lakehouse](https://github.com/sahrudindev/Serverless-Crypto-Finance-Data-Lakehouse)** | How much real lakehouse fits inside a free tier? | Runs at **$0/month** on GCP Always Free, ~2–3 GB/month footprint |
+| **[Real-Time CDC Pipeline](https://github.com/sahrudindev/CDC-pipeline-using-PostgreSQL-Debezium-Apache-Kafka-and-BigQuery)** | Replicating row-level Postgres changes into BigQuery without batch windows, using Debezium and Kafka. | Working CDC path with dbt models on the landing zone |
+| **[NYC Taxi FinOps](https://github.com/sahrudindev/NYC-Taxi-FinOps)** | Turning raw trip data into a FinOps decision surface — revenue leakage, idle-trip waste, peak-hour pricing. | **100M+ records** across 22 months, analyzed and dashboarded |
 
-`Airflow` `DuckDB` `dbt` `AWS`
-
-</td><td valign="top">Pipeline over Indonesian e-commerce transactions, market data, and economic indicators — deliberately built to run cheap.</td><td valign="top">
-
-💰 **~80%** lower transformation cost (incremental over full refresh)<br>
-📉 **~60%** less batch compute<br>
-🚀 **5–10×** faster queries via partitioning + clustering
-
-</td></tr>
-
-<tr><td valign="top">
-
-**[NYC Taxi FinOps Dashboard](https://github.com/sahrudindev/NYC-Taxi-FinOps)**
-
-`Python` `Docker` `Analytics`
-
-</td><td valign="top">Turns 22 months of trip data into a decision surface: revenue leakage, idle-trip waste, peak-hour pricing.</td><td valign="top">
-
-📊 **100M+ records** analyzed<br>
-🕐 **40+ hours/month** of manual analysis eliminated<br>
-💵 **5–8%** revenue upside identified via pricing strategy
-
-</td></tr>
-
-<tr><td valign="top">
-
-**[MySQL → Qdrant RAG Pipeline](https://github.com/sahrudindev/Chat_V2)**
-
-`Qdrant` `BGE-M3` `FastAPI` `MySQL`
-
-</td><td valign="top">Streams millions of financial rows into a vector database using server-side cursors, so memory stays flat regardless of table size. Hybrid dense + sparse search.</td><td valign="top">
-
-🧠 **Millions of rows** vectorized without loading into memory<br>
-🎯 Exact ticker matching **and** semantic understanding in one query
-
-</td></tr>
-
-<tr><td valign="top">
-
-**[End-to-End Data Engineering on GCP](https://github.com/sahrudindev/End-to-End-Data-Engineering-on-Google-Cloud-Platform)**
-
-`GCP` `Terraform` `Docker` `Python`
-
-</td><td valign="top">A complete modern data platform where every resource is provisioned as code — no console clicking, reproducible from zero.</td><td valign="top">
-
-🏗️ **100%** Terraform-managed<br>
-♻️ Fully reproducible teardown & rebuild
-
-</td></tr>
-
-<tr><td valign="top">
-
-**[Serverless Crypto-Finance Lakehouse](https://github.com/sahrudindev/Serverless-Crypto-Finance-Data-Lakehouse)**
-
-`GCP` `Terraform` `Python`
-
-</td><td valign="top">A production-shaped lakehouse with a live dashboard, engineered to fit entirely inside the GCP free tier.</td><td valign="top">
-
-💸 **$0/month** — runs 100% on Always Free Tier<br>
-📦 Footprint kept to **~2–3 GB/month**
-
-</td></tr>
-
-<tr><td valign="top">
-
-**[Real-Time CDC Pipeline](https://github.com/sahrudindev/CDC-pipeline-using-PostgreSQL-Debezium-Apache-Kafka-and-BigQuery)**
-
-`Debezium` `Kafka` `BigQuery` `dbt`
-
-</td><td valign="top">Change data capture streaming Postgres mutations into BigQuery in near real time, with dbt models on the landing zone.</td><td valign="top">
-
-🔄 Row-level changes propagated **without batch windows**
-
-</td></tr>
-
-<tr><td valign="top">
-
-**[Multilingual Campus Chatbot](https://github.com/sahrudindev/Chatbot-Transformer-Mbert-ITG)** · *thesis*
-
-`mBERT` `Transformers` `BERTScore`
-
-</td><td valign="top">A transformer-based chatbot handling Indonesian and English, evaluated with BERTScore across both languages.</td><td valign="top">
-
-🎓 Undergraduate thesis, fully reproducible in notebooks
-
-</td></tr>
-</table>
-
-<sub>More: **[IDN Data Platform](https://github.com/sahrudindev/IDN-DATA-PLATFORM)** · **[Market Sentiment Predictor](https://github.com/sahrudindev/Real-Time-Financial-Market-Sentiment-Price-Predictor)** · **[Global E-Commerce Revenue Analyzer](https://github.com/sahrudindev/Global-E-Commerce-Revenue-Analyzer)** · **[Job Scraper Indonesia](https://github.com/sahrudindev/jobscraper)** · **[Fiqri's World — 3D portfolio](https://github.com/sahrudindev/fiqris-world)** · **[KoinSwap DeFi](https://github.com/sahrudindev/KoinSwap_DeFi)**</sub>
+<sub>Also: **[Market Sentiment Predictor](https://github.com/sahrudindev/Real-Time-Financial-Market-Sentiment-Price-Predictor)** · **[Global E-Commerce Revenue Analyzer](https://github.com/sahrudindev/Global-E-Commerce-Revenue-Analyzer)** · **[Financial Data Lake](https://github.com/sahrudindev/Data_Lake_yfinance)** · **[Multilingual Campus Chatbot (thesis)](https://github.com/sahrudindev/Chatbot-Transformer-Mbert-ITG)** · **[Fiqri's World — 3D portfolio](https://github.com/sahrudindev/fiqris-world)**</sub>
 
 ---
 
@@ -169,58 +102,51 @@ RAG over real financial data — hybrid dense + sparse retrieval so a ticker sym
 
 | | |
 |---|---|
-| **Ownership end to end** | I've taken projects from "there's a PDF on a government website" to a dashboard someone checks every morning. Scraping, parsing, modeling, serving, deploying, documenting — no handoff gaps. |
-| **Domain depth in Indonesian markets** | IDX filings, KSEI shareholder data, financial statements, disclosures. Knowing *what* the data means is half the work, and it's not something you can pick up in a sprint. |
-| **Production instincts** | Docker Compose in nearly every repo. `.env.example` files. Data quality gates. Separate `PLANNING.md`, `DEPLOYMENT.md`, and `SYSTEM_ARCHITECTURE.md` docs. I build for the person who inherits it. |
-| **Legacy migration experience** | Currently migrating a large PHP/CodeIgniter admin system — roughly 95 controllers — to Nuxt 4 + TypeScript with Drizzle ORM, module by module, without downtime. |
-| **Genuine velocity** | 30+ repositories shipped in 2026 alone. I learn by building the whole thing, not by watching the course. |
+| **Domain knowledge you can't hire quickly** | IDX filings, KSEI ownership thresholds, `lapkeu` structure, disclosure formats, free float mechanics. Knowing what the data *means* is half the work, and it takes years, not sprints. |
+| **The unglamorous ingestion layer** | No API, anti-bot checks, inconsistent PDF layouts, sources that change without warning. This is where most data projects quietly die. It's where most of my production work lives. |
+| **Genuine end-to-end ownership** | Scrape → parse → model → warehouse → dashboard → alert → deploy → document. I've never handed a pipeline over a wall, because there was no wall. |
+| **I build the application too** | Most data engineers stop at the table. Most front-end engineers don't understand the data. I'm currently migrating a 95-controller admin platform to Nuxt 4 while running nine pipelines — that combination is the whole point of "platform" in my title. |
+| **Cost discipline as a design input** | I've chosen DuckDB over Spark, scheduled jobs over continuous streaming, and free-tier infrastructure where it genuinely sufficed. Cheap infrastructure that works beats impressive infrastructure that idles. |
 
 ---
 
-## Tech Stack
+## Stack
 
-**Languages**<br>
+I've split this by how deeply I've actually used each tool. Ask me about anything in the first list; I'll be straight with you about the second.
+
+**Running in production**<br>
 ![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white)
 ![SQL](https://img.shields.io/badge/SQL-4479A1?style=flat-square&logo=postgresql&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-2496ED?style=flat-square&logo=docker&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?style=flat-square&logo=postgresql&logoColor=white)
+![MySQL](https://img.shields.io/badge/MySQL-4479A1?style=flat-square&logo=mysql&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=flat-square&logo=fastapi&logoColor=white)
+![AWS S3](https://img.shields.io/badge/AWS%20S3-232F3E?style=flat-square)
+![Qdrant](https://img.shields.io/badge/Qdrant-DC244C?style=flat-square&logo=qdrant&logoColor=white)
+![Gemini](https://img.shields.io/badge/Gemini-8E75B2?style=flat-square&logo=googlegemini&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white)
-![Dart](https://img.shields.io/badge/Dart-0175C2?style=flat-square&logo=dart&logoColor=white)
-![Solidity](https://img.shields.io/badge/Solidity-363636?style=flat-square&logo=solidity&logoColor=white)
+![Nuxt](https://img.shields.io/badge/Nuxt-00DC82?style=flat-square&logo=nuxt&logoColor=white)
+![Vue](https://img.shields.io/badge/Vue-4FC08D?style=flat-square&logo=vuedotjs&logoColor=white)
+![Next.js](https://img.shields.io/badge/Next.js-000000?style=flat-square&logo=nextdotjs&logoColor=white)
+![Playwright](https://img.shields.io/badge/Playwright-2EAD33?style=flat-square)
 
-**Data Engineering**<br>
+**Built with in reference projects**<br>
 ![Airflow](https://img.shields.io/badge/Airflow-017CEE?style=flat-square&logo=apacheairflow&logoColor=white)
 ![Kafka](https://img.shields.io/badge/Kafka-231F20?style=flat-square&logo=apachekafka&logoColor=white)
 ![Spark](https://img.shields.io/badge/Spark-E25A1C?style=flat-square&logo=apachespark&logoColor=white)
 ![dbt](https://img.shields.io/badge/dbt-FF694B?style=flat-square)
 ![Debezium](https://img.shields.io/badge/Debezium-4000BF?style=flat-square)
 ![DuckDB](https://img.shields.io/badge/DuckDB-FFF000?style=flat-square&logo=duckdb&logoColor=black)
+![BigQuery](https://img.shields.io/badge/BigQuery-669DF6?style=flat-square&logo=googlebigquery&logoColor=white)
+![Terraform](https://img.shields.io/badge/Terraform-7B42BC?style=flat-square&logo=terraform&logoColor=white)
+![GCP](https://img.shields.io/badge/Google%20Cloud-4285F4?style=flat-square&logo=googlecloud&logoColor=white)
 ![Great Expectations](https://img.shields.io/badge/Great%20Expectations-FF6310?style=flat-square)
 
-**Storage & Warehouse**<br>
-![BigQuery](https://img.shields.io/badge/BigQuery-669DF6?style=flat-square&logo=googlebigquery&logoColor=white)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?style=flat-square&logo=postgresql&logoColor=white)
-![MySQL](https://img.shields.io/badge/MySQL-4479A1?style=flat-square&logo=mysql&logoColor=white)
-![Qdrant](https://img.shields.io/badge/Qdrant-DC244C?style=flat-square&logo=qdrant&logoColor=white)
-
-**Cloud & Infrastructure**<br>
-![GCP](https://img.shields.io/badge/Google%20Cloud-4285F4?style=flat-square&logo=googlecloud&logoColor=white)
-![AWS](https://img.shields.io/badge/AWS-232F3E?style=flat-square)
-![Terraform](https://img.shields.io/badge/Terraform-7B42BC?style=flat-square&logo=terraform&logoColor=white)
-![Docker](https://img.shields.io/badge/Docker-2496ED?style=flat-square&logo=docker&logoColor=white)
-![GitHub Actions](https://img.shields.io/badge/GitHub%20Actions-2088FF?style=flat-square&logo=githubactions&logoColor=white)
-
-**AI / ML**<br>
+**Machine learning**<br>
 ![PyTorch](https://img.shields.io/badge/PyTorch-EE4C2C?style=flat-square&logo=pytorch&logoColor=white)
 ![Transformers](https://img.shields.io/badge/🤗%20Transformers-FFD21E?style=flat-square)
-![Gemini](https://img.shields.io/badge/Gemini-8E75B2?style=flat-square&logo=googlegemini&logoColor=white)
 ![scikit-learn](https://img.shields.io/badge/scikit--learn-F7931E?style=flat-square&logo=scikitlearn&logoColor=white)
 ![LightGBM](https://img.shields.io/badge/LightGBM-9ACD32?style=flat-square)
-
-**Application**<br>
-![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=flat-square&logo=fastapi&logoColor=white)
-![Next.js](https://img.shields.io/badge/Next.js-000000?style=flat-square&logo=nextdotjs&logoColor=white)
-![Nuxt](https://img.shields.io/badge/Nuxt-00DC82?style=flat-square&logo=nuxt&logoColor=white)
-![React](https://img.shields.io/badge/React-61DAFB?style=flat-square&logo=react&logoColor=black)
-![Flutter](https://img.shields.io/badge/Flutter-02569B?style=flat-square&logo=flutter&logoColor=white)
 
 ---
 
@@ -228,23 +154,23 @@ RAG over real financial data — hybrid dense + sparse retrieval so a ticker sym
 
 <table align="center">
 <tr>
+<td align="center" width="20%"><h2>9</h2><sub>production pipelines<br>on live exchange data</sub></td>
 <td align="center" width="20%"><h2>55</h2><sub>public<br>repositories</sub></td>
 <td align="center" width="20%"><h2>34</h2><sub>repos actively<br>worked in 2026</sub></td>
 <td align="center" width="20%"><h2>22</h2><sub>languages<br>used in anger</sub></td>
 <td align="center" width="20%"><h2>5</h2><sub>years<br>building publicly</sub></td>
-<td align="center" width="20%"><h2>100M+</h2><sub>records processed<br>in a single project</sub></td>
 </tr>
 </table>
 
-<p align="center"><sub>Building in public since 2021 — every project above runs, not just compiles.</sub></p>
+<p align="center"><sub>Building in public since 2021.</sub></p>
 
 ---
 
 ## 📬 Hiring? Let's talk
 
-I'm open to **Data Engineer**, **Analytics Engineer**, and **AI/ML Engineer** roles — remote, hybrid, or onsite in Jakarta.
+I'm looking for **Data Platform**, **Analytics Engineering**, and **Data Product Engineer** roles — remote, hybrid, or onsite in Jakarta.
 
-I'm most useful to teams that have a lot of data and not enough of it reaching the people who need it. If that's you, I'd like to hear about it.
+I'm most useful to teams sitting on data that isn't reaching anyone yet, especially in **fintech, capital markets, and financial media**, where knowing the domain shortens the ramp from months to days.
 
 <p align="center">
   <a href="https://www.linkedin.com/in/sahrudindev/"><img src="https://img.shields.io/badge/LinkedIn-0A66C2?style=for-the-badge" alt="LinkedIn"></a>
@@ -252,4 +178,4 @@ I'm most useful to teams that have a lot of data and not enough of it reaching t
   <a href="https://github.com/sahrudindev?tab=repositories"><img src="https://img.shields.io/badge/Browse%20my%20repos-181717?style=for-the-badge&logo=github&logoColor=white" alt="Repositories"></a>
 </p>
 
-<p align="center"><sub>⭐ Start with <a href="https://github.com/sahrudindev/Real-Time-Data-Platform-Lakehouse">Real-Time Data Platform</a> — it's the best single view of how I think about architecture.</sub></p>
+<p align="center"><sub>⭐ Start with <a href="https://github.com/sahrudindev/Chat_V2">Chat_V2</a> — it's the clearest example of how I think about moving data at scale under real constraints.</sub></p>
