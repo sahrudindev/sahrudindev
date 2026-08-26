@@ -20,7 +20,7 @@ There are a lot of data engineers who know Airflow. There are very few who know 
 
 I'm the second kind.
 
-I build and run the data platform behind **IDN Financials** — nine production pipelines pulling filings, financial statements, annual reports, shareholder ownership, free float, and disclosures out of IDX and KSEI, landing them in warehouses and S3, and surfacing them through dashboards, Telegram/WhatsApp alerts, and an LLM chatbot.
+I build and run the data platform behind **IDN Financials** — five pipelines running unattended against live exchange data, pulling disclosure filings, financial statements, and free-float figures out of IDX, generating market news from them, and delivering the result to dashboards, Telegram, and WhatsApp before anyone asks for it. Alongside them sit the systems I built that run on demand: KSEI ownership extraction, annual report retrieval, trading summaries, and an LLM chatbot over the warehouse.
 
 Then I build the applications on top of them too. That part is unusual, and it's the reason I describe myself as a *platform* engineer rather than a pipeline engineer.
 
@@ -54,20 +54,32 @@ DuckDB instead of Spark when data fits on one machine. Incremental models over f
 
 ## Production Work
 
-> These are the systems I own end to end. Most run on a schedule against live exchange data. The repositories are private — they're commercial work — but I'm glad to walk through architecture, trade-offs, and failure modes in an interview.
+> The repositories are private — they're commercial work — but I'm glad to walk through
+> architecture, trade-offs, and failure modes in an interview.
 
-| System | What it does | Scale & shape |
+### Automated — running unattended on a schedule
+
+| System | What it does | Shape |
 |---|---|---|
-| **IDX filings & disclosure pipeline** | Scrapes IDX disclosure listings, filters relevant PDFs, downloads to S3, and pushes alerts to Telegram and WhatsApp | Runs every trading day · S3 · Docker · timezone-aware scheduling |
-| **KSEI shareholder ownership ETL** | Extracts 1% and 5% shareholder tables from PDF filings, diffs them against prior runs to detect ownership *changes*, and publishes to CSV and a dashboard | 4 iterations, unified into one FastAPI backend serving both thresholds |
-| **Financial statement & annual report scrapers** | Bulk retrieval and cataloguing of `lapkeu` and annual report PDFs, with a monitoring dashboard | Multi-year backfill · S3 · web dashboard |
-| **Trading summary pipeline** | Daily stock and index summaries from IDX into SQL, with push notification and email delivery | Scheduled ingestion · SQL warehouse |
-| **AI stock analysis chatbot** | LLM chatbot answering natural-language questions over financial data by generating SQL against the warehouse | Google Gemini · Vue front end · FastAPI |
-| **Admin platform migration** *(current)* | Migrating a legacy CodeIgniter 2.1.2 admin system — roughly 95 controllers — to Nuxt 4 + TypeScript with Drizzle ORM, module by module | 230+ commits since July 2026 · MySQL RDS · no downtime |
-| **AI market-news generation platform** | Three containerized services — ingestor, generator, and web — turning daily market movements into 12 categories of narrative news via Gemini, published to a paginated dashboard on a 14:00 schedule | Microservice architecture · Gemini · scheduled orchestration |
-| **AWS infrastructure as code** | Multi-environment Terraform estate — six modules covering networking, database, data lake, serverless, EKS, and web app — with separated dev/prod state and a bootstrapped remote backend | Terraform · AWS · dev/prod separation |
+| **IDX disclosure notification pipeline** | Scrapes IDX disclosure listings every trading day, filters relevant filings, downloads PDFs to S3, and dispatches alerts to Telegram and WhatsApp | Trading-calendar aware · S3 · multi-channel delivery |
+| **Free-float pipeline** | Retrieves and indexes IDX free-float disclosures and their PDF attachments, with local text extraction and search | Scheduled ingestion · document search |
+| **Financial statement pipeline** | Collects `lapkeu` filings from IDX, filters the relevant PDFs, uploads to S3, and tracks progress through a monitoring dashboard | Multi-year coverage · S3 · web dashboard |
+| **AI market-news generation platform** | Three containerized services — ingestor, generator, web — turning daily market movements into 12 categories of narrative news via Gemini, published to a dashboard on a fixed daily schedule | Microservice architecture · Gemini · scheduled |
+| **[Telegram news delivery bot](https://github.com/sahrudindev/Telegramnews)** | Pulls the latest headlines and posts them to a Telegram channel with images and summaries. Public repository. | GitHub Actions · scheduled |
 
-**📐 [Read the full engineering case study →](https://github.com/sahrudindev/idx-data-platform-case-study)** — the architecture, design decision records, and failure modes behind the systems above, documented without the proprietary code.
+### Built and in use, run on demand
+
+| System | What it does |
+|---|---|
+| **KSEI shareholder ownership ETL** | Extracts 1% and 5% shareholder tables from PDF filings and diffs them against prior runs to surface ownership *changes* rather than state. Four iterations, unified into one FastAPI backend serving both thresholds. |
+| **Annual report retrieval** | Bulk collection and cataloguing of IDX annual reports into S3, with a monitoring dashboard. |
+| **Trading summary pipeline** | Daily stock and index summaries from IDX into SQL, with push notification and email delivery. |
+| **AI stock analysis chatbot** | LLM chatbot answering natural-language questions over financial data by generating SQL against the warehouse. Google Gemini, Vue front end, FastAPI. |
+| **AWS infrastructure as code** | Multi-environment Terraform estate — six modules covering networking, database, data lake, serverless, EKS, and web app — with separated dev/prod state and a bootstrapped remote backend. |
+
+### Current project
+
+**Admin platform migration** — migrating a legacy CodeIgniter 2.1.2 admin system, roughly 95 controllers, to Nuxt 4 + TypeScript with Drizzle ORM. Module by module, no downtime. 230+ commits since July 2026.
 
 ---
 
@@ -109,7 +121,7 @@ Some of these are production tools I could open-source. Others are **reference i
 | **Domain knowledge you can't hire quickly** | IDX filings, KSEI ownership thresholds, `lapkeu` structure, disclosure formats, free float mechanics. Knowing what the data *means* is half the work, and it takes years, not sprints. |
 | **The unglamorous ingestion layer** | No API, anti-bot checks, inconsistent PDF layouts, sources that change without warning. This is where most data projects quietly die. It's where most of my production work lives. |
 | **Genuine end-to-end ownership** | Scrape → parse → model → warehouse → dashboard → alert → deploy → document. I've never handed a pipeline over a wall, because there was no wall. |
-| **I build the application too** | Most data engineers stop at the table. Most front-end engineers don't understand the data. I'm currently migrating a 95-controller admin platform to Nuxt 4 while running nine pipelines — that combination is the whole point of "platform" in my title. |
+| **I build the application too** | Most data engineers stop at the table. Most front-end engineers don't understand the data. I'm currently migrating a 95-controller admin platform to Nuxt 4 while running five automated pipelines — that combination is the whole point of "platform" in my title. |
 | **Cost discipline as a design input** | I've chosen DuckDB over Spark, scheduled jobs over continuous streaming, and free-tier infrastructure where it genuinely sufficed. Cheap infrastructure that works beats impressive infrastructure that idles. |
 
 ---
@@ -158,7 +170,7 @@ I've split this by how deeply I've actually used each tool. Ask me about anythin
 
 <table align="center">
 <tr>
-<td align="center" width="20%"><h2>9</h2><sub>production pipelines<br>on live exchange data</sub></td>
+<td align="center" width="20%"><h2>5</h2><sub>automated pipelines<br>on live exchange data</sub></td>
 <td align="center" width="20%"><h2>48</h2><sub>public<br>repositories</sub></td>
 <td align="center" width="20%"><h2>34</h2><sub>repos actively<br>worked in 2026</sub></td>
 <td align="center" width="20%"><h2>22</h2><sub>languages<br>used in anger</sub></td>
