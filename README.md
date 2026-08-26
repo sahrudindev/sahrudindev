@@ -155,7 +155,7 @@ I've split this by how deeply I've actually used each tool. Ask me about anythin
 <table align="center">
 <tr>
 <td align="center" width="20%"><h2>9</h2><sub>production pipelines<br>on live exchange data</sub></td>
-<td align="center" width="20%"><h2>55</h2><sub>public<br>repositories</sub></td>
+<td align="center" width="20%"><h2>48</h2><sub>public<br>repositories</sub></td>
 <td align="center" width="20%"><h2>34</h2><sub>repos actively<br>worked in 2026</sub></td>
 <td align="center" width="20%"><h2>22</h2><sub>languages<br>used in anger</sub></td>
 <td align="center" width="20%"><h2>5</h2><sub>years<br>building publicly</sub></td>
