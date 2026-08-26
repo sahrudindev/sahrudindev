@@ -67,6 +67,8 @@ DuckDB instead of Spark when data fits on one machine. Incremental models over f
 | **AI market-news generation platform** | Three containerized services — ingestor, generator, and web — turning daily market movements into 12 categories of narrative news via Gemini, published to a paginated dashboard on a 14:00 schedule | Microservice architecture · Gemini · scheduled orchestration |
 | **AWS infrastructure as code** | Multi-environment Terraform estate — six modules covering networking, database, data lake, serverless, EKS, and web app — with separated dev/prod state and a bootstrapped remote backend | Terraform · AWS · dev/prod separation |
 
+**📐 [Read the full engineering case study →](https://github.com/sahrudindev/idx-data-platform-case-study)** — the architecture, design decision records, and failure modes behind the systems above, documented without the proprietary code.
+
 ---
 
 ## Public Repositories
