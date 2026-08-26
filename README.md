@@ -54,7 +54,7 @@ DuckDB instead of Spark when data fits on one machine. Incremental models over f
 
 ## Production Work
 
-> These systems run on a schedule against live exchange data. The repositories are private — happy to walk through architecture, code, and failure modes in an interview.
+> These are the systems I own end to end. Most run on a schedule against live exchange data. The repositories are private — they're commercial work — but I'm glad to walk through architecture, trade-offs, and failure modes in an interview.
 
 | System | What it does | Scale & shape |
 |---|---|---|
@@ -64,6 +64,8 @@ DuckDB instead of Spark when data fits on one machine. Incremental models over f
 | **Trading summary pipeline** | Daily stock and index summaries from IDX into SQL, with push notification and email delivery | Scheduled ingestion · SQL warehouse |
 | **AI stock analysis chatbot** | LLM chatbot answering natural-language questions over financial data by generating SQL against the warehouse | Google Gemini · Vue front end · FastAPI |
 | **Admin platform migration** *(current)* | Migrating a legacy CodeIgniter 2.1.2 admin system — roughly 95 controllers — to Nuxt 4 + TypeScript with Drizzle ORM, module by module | 230+ commits since July 2026 · MySQL RDS · no downtime |
+| **AI market-news generation platform** | Three containerized services — ingestor, generator, and web — turning daily market movements into 12 categories of narrative news via Gemini, published to a paginated dashboard on a 14:00 schedule | Microservice architecture · Gemini · scheduled orchestration |
+| **AWS infrastructure as code** | Multi-environment Terraform estate — six modules covering networking, database, data lake, serverless, EKS, and web app — with separated dev/prod state and a bootstrapped remote backend | Terraform · AWS · dev/prod separation |
 
 ---
 
