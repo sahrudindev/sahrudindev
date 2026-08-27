@@ -75,7 +75,7 @@ DuckDB instead of Spark when data fits on one machine. Incremental models over f
 | **Annual report retrieval** | Bulk collection and cataloguing of IDX annual reports into S3, with a monitoring dashboard. |
 | **Trading summary pipeline** | Daily stock and index summaries from IDX into SQL, with push notification and email delivery. |
 | **AI stock analysis chatbot** | LLM chatbot answering natural-language questions over financial data by generating SQL against the warehouse. Google Gemini, Vue front end, FastAPI. |
-| **AWS infrastructure as code** | Multi-environment Terraform estate — six modules covering networking, database, data lake, serverless, EKS, and web app — with separated dev/prod state and a bootstrapped remote backend. |
+| **AWS infrastructure as code** | Terraform estate for the AWS account behind IDN Financials. Seven modules — networking, KMS, database, data lake, serverless, EKS, web app — composed into isolated dev and prod stacks. Remote state in S3 with native locking and no state file on any laptop. CI federates through OIDC, so no long-lived AWS key exists in the repository or in GitHub. Module tests run against mocked providers, so they need no credentials and cost nothing. |
 
 ### Current project
 
@@ -122,6 +122,7 @@ Some of these are production tools I could open-source. Others are **reference i
 | **The unglamorous ingestion layer** | No API, anti-bot checks, inconsistent PDF layouts, sources that change without warning. This is where most data projects quietly die. It's where most of my production work lives. |
 | **Genuine end-to-end ownership** | Scrape → parse → model → warehouse → dashboard → alert → deploy → document. I've never handed a pipeline over a wall, because there was no wall. |
 | **I build the application too** | Most data engineers stop at the table. Most front-end engineers don't understand the data. I'm currently migrating a 95-controller admin platform to Nuxt 4 while running five automated pipelines — that combination is the whole point of "platform" in my title. |
+| **I operate the cloud, not just deploy to it** | The AWS account behind IDN Financials is mine to run — RDS, EC2, ElastiCache, VPC, Route 53, and the bill that comes with them. Sizing, backups, cost review, and the decision about what runs where. Plenty of data engineers have deployed to a cloud; fewer have been the one accountable for it. |
 | **Cost discipline as a design input** | I've chosen DuckDB over Spark, scheduled jobs over continuous streaming, and free-tier infrastructure where it genuinely sufficed. Cheap infrastructure that works beats impressive infrastructure that idles. |
 
 ---
@@ -137,7 +138,11 @@ I've split this by how deeply I've actually used each tool. Ask me about anythin
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?style=flat-square&logo=postgresql&logoColor=white)
 ![MySQL](https://img.shields.io/badge/MySQL-4479A1?style=flat-square&logo=mysql&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=flat-square&logo=fastapi&logoColor=white)
-![AWS S3](https://img.shields.io/badge/AWS%20S3-232F3E?style=flat-square)
+![AWS](https://img.shields.io/badge/AWS-232F3E?style=flat-square&logo=amazonwebservices&logoColor=white)
+![Amazon RDS](https://img.shields.io/badge/Amazon%20RDS-527FFF?style=flat-square&logo=amazonrds&logoColor=white)
+![Amazon EC2](https://img.shields.io/badge/Amazon%20EC2-FF9900?style=flat-square&logo=amazonec2&logoColor=white)
+![Amazon S3](https://img.shields.io/badge/Amazon%20S3-569A31?style=flat-square&logo=amazons3&logoColor=white)
+![ElastiCache](https://img.shields.io/badge/ElastiCache-C925D1?style=flat-square&logo=amazonelasticache&logoColor=white)
 ![Qdrant](https://img.shields.io/badge/Qdrant-DC244C?style=flat-square&logo=qdrant&logoColor=white)
 ![Gemini](https://img.shields.io/badge/Gemini-8E75B2?style=flat-square&logo=googlegemini&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white)
