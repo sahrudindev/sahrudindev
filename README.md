@@ -75,7 +75,7 @@ DuckDB instead of Spark when data fits on one machine. Incremental models over f
 | **Annual report retrieval** | Bulk collection and cataloguing of IDX annual reports into S3, with a monitoring dashboard. |
 | **Trading summary pipeline** | Daily stock and index summaries from IDX into SQL, with push notification and email delivery. |
 | **AI stock analysis chatbot** | LLM chatbot answering natural-language questions over financial data by generating SQL against the warehouse. Google Gemini, Vue front end, FastAPI. |
-| **AWS infrastructure as code** | Terraform estate for the AWS account behind IDN Financials. Seven modules — networking, KMS, database, data lake, serverless, EKS, web app — composed into isolated dev and prod stacks. Remote state in S3 with native locking and no state file on any laptop. CI federates through OIDC, so no long-lived AWS key exists in the repository or in GitHub. Module tests run against mocked providers, so they need no credentials and cost nothing. |
+| **[AWS platform, fully automated](https://github.com/sahrudindev/terraform-aws-platform)** | Seven Terraform modules across isolated dev and prod. Every change goes through a pull request that posts its own `terraform plan` as a comment; merging pauses for a human approval before anything is applied. CI holds no AWS key at all — it federates through OIDC for one-hour credentials, on a role that cannot create users or attach policies to itself. **[Live endpoint](https://7jgmrxxbvb.execute-api.ap-southeast-1.amazonaws.com/hello)** reports the commit it was deployed from. Public repository. |
 
 ### Current project
 
@@ -91,6 +91,7 @@ Some of these are production tools I could open-source. Others are **reference i
 
 | Project | What it does |
 |---|---|
+| **[AWS Terraform Platform](https://github.com/sahrudindev/terraform-aws-platform)** | Multi-environment AWS estate as code. OIDC-federated CI with no stored credentials, `terraform plan` posted on every pull request, human-gated applies, 18 module test assertions that need no AWS account, and a documented teardown. |
 | **[MySQL → Qdrant RAG Pipeline](https://github.com/sahrudindev/Chat_V2)** | Streams millions of financial rows into a vector database using server-side cursors, so memory stays flat regardless of table size. Hybrid dense + sparse retrieval, so a ticker matches exactly while the question is still understood semantically. |
 | **[IDN Data Platform](https://github.com/sahrudindev/IDN-DATA-PLATFORM)** | End-to-end pipeline for idnfinancials.com analytics, automated on Google Cloud Run with dbt transformations and scheduled reporting. |
 | **[Telegram News Bot](https://github.com/sahrudindev/Telegramnews)** | Pulls the latest IDN Financials headlines and posts them to a Telegram channel with images and summaries. Running on GitHub Actions. |
@@ -138,6 +139,7 @@ I've split this by how deeply I've actually used each tool. Ask me about anythin
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?style=flat-square&logo=postgresql&logoColor=white)
 ![MySQL](https://img.shields.io/badge/MySQL-4479A1?style=flat-square&logo=mysql&logoColor=white)
 ![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=flat-square&logo=fastapi&logoColor=white)
+![Terraform](https://img.shields.io/badge/Terraform-7B42BC?style=flat-square&logo=terraform&logoColor=white)
 ![AWS](https://img.shields.io/badge/AWS-232F3E?style=flat-square&logo=amazonwebservices&logoColor=white)
 ![Amazon RDS](https://img.shields.io/badge/Amazon%20RDS-527FFF?style=flat-square&logo=amazonrds&logoColor=white)
 ![Amazon EC2](https://img.shields.io/badge/Amazon%20EC2-FF9900?style=flat-square&logo=amazonec2&logoColor=white)
@@ -159,7 +161,6 @@ I've split this by how deeply I've actually used each tool. Ask me about anythin
 ![Debezium](https://img.shields.io/badge/Debezium-4000BF?style=flat-square)
 ![DuckDB](https://img.shields.io/badge/DuckDB-FFF000?style=flat-square&logo=duckdb&logoColor=black)
 ![BigQuery](https://img.shields.io/badge/BigQuery-669DF6?style=flat-square&logo=googlebigquery&logoColor=white)
-![Terraform](https://img.shields.io/badge/Terraform-7B42BC?style=flat-square&logo=terraform&logoColor=white)
 ![GCP](https://img.shields.io/badge/Google%20Cloud-4285F4?style=flat-square&logo=googlecloud&logoColor=white)
 ![Great Expectations](https://img.shields.io/badge/Great%20Expectations-FF6310?style=flat-square)
 
