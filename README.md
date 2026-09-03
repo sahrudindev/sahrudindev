@@ -14,6 +14,21 @@
 
 ---
 
+<table align="center">
+<tr>
+<td align="center" width="16%"><h2>5</h2><sub>automated pipelines<br>on live exchange data</sub></td>
+<td align="center" width="16%"><h2>9</h2><sub>production servers<br>I monitor and run</sub></td>
+<td align="center" width="16%"><h2>$13</h2><sub>a month to observe<br>all nine</sub></td>
+<td align="center" width="16%"><h2>50</h2><sub>public<br>repositories</sub></td>
+<td align="center" width="16%"><h2>39</h2><sub>repos actively<br>worked in 2026</sub></td>
+<td align="center" width="16%"><h2>5</h2><sub>years<br>building publicly</sub></td>
+</tr>
+</table>
+
+<p align="center"><sub>Building in public since 2021 · every figure above is checkable from this profile.</sub></p>
+
+---
+
 ## What I actually do
 
 There are a lot of data engineers who know Airflow. There are very few who know **what a KSEI ownership filing means**, why the 1% and 5% thresholds matter, and how to get that data out of a scanned PDF at 6 AM every trading day.
@@ -209,23 +224,6 @@ I've split this by how deeply I've actually used each tool. Ask me about anythin
 ![Transformers](https://img.shields.io/badge/🤗%20Transformers-FFD21E?style=flat-square)
 ![scikit-learn](https://img.shields.io/badge/scikit--learn-F7931E?style=flat-square&logo=scikitlearn&logoColor=white)
 ![LightGBM](https://img.shields.io/badge/LightGBM-9ACD32?style=flat-square)
-
----
-
-## By the Numbers
-
-<table align="center">
-<tr>
-<td align="center" width="16%"><h2>5</h2><sub>automated pipelines<br>on live exchange data</sub></td>
-<td align="center" width="16%"><h2>9</h2><sub>production servers<br>I monitor and run</sub></td>
-<td align="center" width="16%"><h2>48</h2><sub>public<br>repositories</sub></td>
-<td align="center" width="16%"><h2>34</h2><sub>repos actively<br>worked in 2026</sub></td>
-<td align="center" width="16%"><h2>22</h2><sub>languages<br>used in anger</sub></td>
-<td align="center" width="16%"><h2>5</h2><sub>years<br>building publicly</sub></td>
-</tr>
-</table>
-
-<p align="center"><sub>Building in public since 2021.</sub></p>
 
 ---
 
