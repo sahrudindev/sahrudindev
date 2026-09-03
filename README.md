@@ -2,7 +2,7 @@
 
 <p align="center">
   <b>Data Platform Engineer</b><br>
-  <sub>I own the whole chain — from a PDF buried on the exchange's website<br>to the dashboard someone checks before the market opens.</sub>
+  <sub>I own the whole chain — from a PDF buried on the exchange's website<br>to the dashboard someone checks before the market opens,<br>and the monitoring that tells me when either one breaks.</sub>
 </p>
 
 <p align="center">
@@ -67,6 +67,40 @@ DuckDB instead of Spark when data fits on one machine. Incremental models over f
 | **AI market-news generation platform** | Three containerized services — ingestor, generator, web — turning daily market movements into 12 categories of narrative news via Gemini, published to a dashboard on a fixed daily schedule | Microservice architecture · Gemini · scheduled |
 | **[Telegram news delivery bot](https://github.com/sahrudindev/Telegramnews)** | Pulls the latest headlines and posts them to a Telegram channel with images and summaries. Public repository. | GitHub Actions · scheduled |
 
+### Always on — the platform underneath the pipelines
+
+| System | What it does | Shape |
+|---|---|---|
+| **Observability platform for the IDN Financials estate** | Metrics, logs, external uptime probes and alerting for a nine-server AWS fleet, on a single `t4g.small` running Grafana, Prometheus, Loki and blackbox exporter. Instances are discovered from EC2 rather than listed, so a new server appears within a minute of launch. Twenty-two alert rules route to Telegram by severity. Dashboards are generated from code and reverted within thirty seconds if edited in the UI. | Self-hosted · **$13.06/month** · dashboards as code · no public port |
+
+Amazon Managed Grafana bills $9 per active user per month and has no free tier. The
+same dashboards, the same CloudWatch datasource and the same alerting, self-hosted,
+cost **$13.06 a month for the entire fleet** — and report more, because an agent
+inside the guest can see memory, swap, inode and per-mount disk pressure that the
+hypervisor structurally cannot.
+
+What I would actually want to talk through in an interview is not the stack. It is
+the two silent failures it turned up, both of which had been invisible for weeks:
+
+- A `RestrictAddressFamilies=AF_INET AF_INET6` line in a systemd unit — which reads
+  like sensible hardening for a process that only listens on a TCP port — was
+  blocking the **netlink** socket `node_exporter` reads interface counters from, and
+  the **AF_UNIX** socket its systemd collector uses to reach D-Bus. Both collectors
+  failed on seven of nine servers while every scrape still returned success and every
+  target still read `UP`. The only trace was `node_scrape_collector_success 0`, a
+  metric that appeared on no dashboard. The fleet-wide "failed service" alert had
+  therefore only ever evaluated two servers out of nine.
+- A log-pipeline stage tagged OOM kills by matching a label the stream never carried,
+  so a **critical alert had never once been able to fire** — and the panel that would
+  have shown it read as reassuringly empty.
+
+Neither was findable by looking at dashboards, because both failed in the direction
+that looks healthy. I found them by running every panel on every board through the
+Grafana query API and counting the datapoints that came back: 83 of 99 populated on
+the first pass, 97 with zero query errors after the fixes. Silence is the failure
+mode that monitoring is worst at reporting about itself, and it is the one I now
+design against first.
+
 ### Built and in use, run on demand
 
 | System | What it does |
@@ -124,6 +158,7 @@ Some of these are production tools I could open-source. Others are **reference i
 | **Genuine end-to-end ownership** | Scrape → parse → model → warehouse → dashboard → alert → deploy → document. I've never handed a pipeline over a wall, because there was no wall. |
 | **I build the application too** | Most data engineers stop at the table. Most front-end engineers don't understand the data. I'm currently migrating a 95-controller admin platform to Nuxt 4 while running five automated pipelines — that combination is the whole point of "platform" in my title. |
 | **I operate the cloud, not just deploy to it** | The AWS account behind IDN Financials is mine to run — RDS, EC2, ElastiCache, VPC, Route 53, and the bill that comes with them. Sizing, backups, cost review, and the decision about what runs where. Plenty of data engineers have deployed to a cloud; fewer have been the one accountable for it. |
+| **I run the monitoring, and I distrust it properly** | I built and operate the observability platform over that estate — Prometheus, Loki, blackbox probes, alert routing, dashboards in Git. The part that matters is the habit: treating a quiet dashboard as a claim to be verified rather than as good news, and checking that an alert can actually fire before trusting it to wake anyone. |
 | **Cost discipline as a design input** | I've chosen DuckDB over Spark, scheduled jobs over continuous streaming, and free-tier infrastructure where it genuinely sufficed. Cheap infrastructure that works beats impressive infrastructure that idles. |
 
 ---
@@ -152,6 +187,11 @@ I've split this by how deeply I've actually used each tool. Ask me about anythin
 ![Vue](https://img.shields.io/badge/Vue-4FC08D?style=flat-square&logo=vuedotjs&logoColor=white)
 ![Next.js](https://img.shields.io/badge/Next.js-000000?style=flat-square&logo=nextdotjs&logoColor=white)
 ![Playwright](https://img.shields.io/badge/Playwright-2EAD33?style=flat-square)
+![Grafana](https://img.shields.io/badge/Grafana-F46800?style=flat-square&logo=grafana&logoColor=white)
+![Prometheus](https://img.shields.io/badge/Prometheus-E6522C?style=flat-square&logo=prometheus&logoColor=white)
+![Loki](https://img.shields.io/badge/Loki-F46800?style=flat-square&logo=grafana&logoColor=white)
+![Nginx](https://img.shields.io/badge/Nginx-009639?style=flat-square&logo=nginx&logoColor=white)
+![Cloudflare](https://img.shields.io/badge/Cloudflare-F38020?style=flat-square&logo=cloudflare&logoColor=white)
 
 **Built with in reference projects**<br>
 ![Airflow](https://img.shields.io/badge/Airflow-017CEE?style=flat-square&logo=apacheairflow&logoColor=white)
@@ -176,11 +216,12 @@ I've split this by how deeply I've actually used each tool. Ask me about anythin
 
 <table align="center">
 <tr>
-<td align="center" width="20%"><h2>5</h2><sub>automated pipelines<br>on live exchange data</sub></td>
-<td align="center" width="20%"><h2>48</h2><sub>public<br>repositories</sub></td>
-<td align="center" width="20%"><h2>34</h2><sub>repos actively<br>worked in 2026</sub></td>
-<td align="center" width="20%"><h2>22</h2><sub>languages<br>used in anger</sub></td>
-<td align="center" width="20%"><h2>5</h2><sub>years<br>building publicly</sub></td>
+<td align="center" width="16%"><h2>5</h2><sub>automated pipelines<br>on live exchange data</sub></td>
+<td align="center" width="16%"><h2>9</h2><sub>production servers<br>I monitor and run</sub></td>
+<td align="center" width="16%"><h2>48</h2><sub>public<br>repositories</sub></td>
+<td align="center" width="16%"><h2>34</h2><sub>repos actively<br>worked in 2026</sub></td>
+<td align="center" width="16%"><h2>22</h2><sub>languages<br>used in anger</sub></td>
+<td align="center" width="16%"><h2>5</h2><sub>years<br>building publicly</sub></td>
 </tr>
 </table>
 
@@ -192,7 +233,7 @@ I've split this by how deeply I've actually used each tool. Ask me about anythin
 
 I'm looking for **Data Platform**, **Analytics Engineering**, and **Data Product Engineer** roles — remote, hybrid, or onsite in Jakarta.
 
-I'm most useful to teams sitting on data that isn't reaching anyone yet, especially in **fintech, capital markets, and financial media**, where knowing the domain shortens the ramp from months to days.
+I'm most useful to teams sitting on data that isn't reaching anyone yet, especially in **fintech, capital markets, and financial media**, where knowing the domain shortens the ramp from months to days. If the role also expects someone to keep the infrastructure under that data upright — and to be the one paged when it isn't — that part is already my job.
 
 <p align="center">
   <a href="https://www.linkedin.com/in/sahrudindev/"><img src="https://img.shields.io/badge/LinkedIn-0A66C2?style=for-the-badge" alt="LinkedIn"></a>
