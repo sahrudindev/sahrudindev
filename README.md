@@ -1,7 +1,7 @@
 <h1 align="center">Sahrudin</h1>
 
 <p align="center">
-  <b>Data Platform Engineer</b><br>
+  <b>Data Analyst · Data Platform &amp; Engineering @ IDN Financials</b><br>
   <sub>I own the whole chain — from a PDF buried on the exchange's website<br>to the dashboard someone checks before the market opens,<br>and the monitoring that tells me when either one breaks.</sub>
 </p>
 
@@ -37,7 +37,7 @@ I'm the second kind.
 
 I build and run the data platform behind **IDN Financials** — five pipelines running unattended against live exchange data, pulling disclosure filings, financial statements, and free-float figures out of IDX, generating market news from them, and delivering the result to dashboards, Telegram, and WhatsApp before anyone asks for it. Alongside them sit the systems I built that run on demand: KSEI ownership extraction, annual report retrieval, trading summaries, and an LLM chatbot over the warehouse.
 
-Then I build the applications on top of them too. That part is unusual, and it's the reason I describe myself as a *platform* engineer rather than a pipeline engineer.
+Then I build the applications on top of them too. That part is unusual, and it's the reason I describe my work as *platform* engineering rather than pipeline engineering.
 
 <table>
 <tr>
@@ -45,7 +45,7 @@ Then I build the applications on top of them too. That part is unusual, and it's
 
 **📥 Ingestion is the hard part**
 
-Government and exchange sources don't have APIs. They have paginated tables, anti-bot checks, and thousand-page PDFs with inconsistent layouts. Most of my production work lives here.
+Government and exchange sources don't have APIs. They have paginated tables, rate limits and access controls, and thousand-page PDFs with inconsistent layouts. Most of my production work lives here.
 
 </td>
 <td width="33%" valign="top">
@@ -145,7 +145,6 @@ Some of these are production tools I could open-source. Others are **reference i
 | **[IDN Data Platform](https://github.com/sahrudindev/IDN-DATA-PLATFORM)** | End-to-end pipeline for idnfinancials.com analytics, automated on Google Cloud Run with dbt transformations and scheduled reporting. |
 | **[Telegram News Bot](https://github.com/sahrudindev/Telegramnews)** | Pulls the latest IDN Financials headlines and posts them to a Telegram channel with images and summaries. Running on GitHub Actions. |
 | **[Job Scraper Indonesia](https://github.com/sahrudindev/jobscraper)** | Async Playwright scraper collecting Data Engineer listings across Indonesian job portals, with an interactive dashboard. Built to automate my own job search. |
-| **[VidGrab](https://github.com/sahrudindev/pipeline_download)** | Universal video downloader covering YouTube, TikTok, Instagram and 1800+ sites, with format and quality selection. |
 
 ### Reference implementations
 
@@ -169,9 +168,9 @@ Some of these are production tools I could open-source. Others are **reference i
 | | |
 |---|---|
 | **Domain knowledge you can't hire quickly** | IDX filings, KSEI ownership thresholds, `lapkeu` structure, disclosure formats, free float mechanics. Knowing what the data *means* is half the work, and it takes years, not sprints. |
-| **The unglamorous ingestion layer** | No API, anti-bot checks, inconsistent PDF layouts, sources that change without warning. This is where most data projects quietly die. It's where most of my production work lives. |
+| **The unglamorous ingestion layer** | No API, rate limits and access controls, inconsistent PDF layouts, sources that change without warning. This is where most data projects quietly die. It's where most of my production work lives. |
 | **Genuine end-to-end ownership** | Scrape → parse → model → warehouse → dashboard → alert → deploy → document. I've never handed a pipeline over a wall, because there was no wall. |
-| **I build the application too** | Most data engineers stop at the table. Most front-end engineers don't understand the data. I'm currently migrating a 95-controller admin platform to Nuxt 4 while running five automated pipelines — that combination is the whole point of "platform" in my title. |
+| **I build the application too** | Most data engineers stop at the table. Most front-end engineers don't understand the data. I'm currently migrating a 95-controller admin platform to Nuxt 4 while running five automated pipelines — that combination is the whole point of the word "platform" in how I describe my work. |
 | **I operate the cloud, not just deploy to it** | The AWS account behind IDN Financials is mine to run — RDS, EC2, ElastiCache, VPC, Route 53, and the bill that comes with them. Sizing, backups, cost review, and the decision about what runs where. Plenty of data engineers have deployed to a cloud; fewer have been the one accountable for it. |
 | **I run the monitoring, and I distrust it properly** | I built and operate the observability platform over that estate — Prometheus, Loki, blackbox probes, alert routing, dashboards in Git. The part that matters is the habit: treating a quiet dashboard as a claim to be verified rather than as good news, and checking that an alert can actually fire before trusting it to wake anyone. |
 | **Cost discipline as a design input** | I've chosen DuckDB over Spark, scheduled jobs over continuous streaming, and free-tier infrastructure where it genuinely sufficed. Cheap infrastructure that works beats impressive infrastructure that idles. |
@@ -229,7 +228,7 @@ I've split this by how deeply I've actually used each tool. Ask me about anythin
 
 ## 📬 Hiring? Let's talk
 
-I'm looking for **Data Platform**, **Analytics Engineering**, and **Data Product Engineer** roles — remote, hybrid, or onsite in Jakarta.
+I'm looking for **Data Platform**, **Data Engineering**, **Analytics Engineering**, and **DevOps / Platform** roles — Bandung & West Java, hybrid in Jakarta, or remote.
 
 I'm most useful to teams sitting on data that isn't reaching anyone yet, especially in **fintech, capital markets, and financial media**, where knowing the domain shortens the ramp from months to days. If the role also expects someone to keep the infrastructure under that data upright — and to be the one paged when it isn't — that part is already my job.
 
